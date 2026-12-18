@@ -1,0 +1,5 @@
+# 金鑰設定檔：絕對不能上傳
+.env
+
+# 套件：用 npm install 就能裝回來
+node_modules/

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "E01",
+    "speaker": "座艙長",
+    "text": "機組員感到身體不適，請求減少排班，是否接受？",
+    "left":  {"label": "不准，照班表飛", "effects": {"stamina": -15, "trust": -10, "satisfaction": 5}},
+    "right": {"label": "准，馬上找人補班", "effects": {"stamina": 10, "trust": 5, "assets": -10}}
+  },
+  {
+    "id": "E02",
+    "speaker": "營運控制中心",
+    "text": "颱風將近，是否預防性取消班次？",
+    "left":  {"label": "照常飛，看情況再說", "effects": {"assets": 10, "stamina": -10}},
+    "right": {"label": "預防性取消", "effects": {"satisfaction": -10, "assets": -10, "stamina": 5}}
+  },
+  {
+    "id": "E03",
+    "speaker": "工會代表",
+    "text": "公司今年獲利創新高，年終卻只發一個月，基層很不滿。",
+    "left":  {"label": "維持一個月", "effects": {"assets": 10, "trust": -15}},
+    "right": {"label": "加發到兩個月", "effects": {"trust": 10, "assets": -15}}
+  }
+]
