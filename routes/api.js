@@ -164,7 +164,7 @@ function cleanGame(body) {
       day: num(h.day),
       id: str(h.id, 20),
       speaker: str(h.speaker, 20),
-      text: str(h.text, 120),
+      text: str(h.text, 150),
       side: h.side === 'left' ? 'left' : 'right',
       choice: str(h.choice, 40),
       delta: delta,

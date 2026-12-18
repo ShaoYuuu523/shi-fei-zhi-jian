@@ -1,23 +1,115 @@
 [
   {
     "id": "E01",
-    "speaker": "座艙長",
-    "text": "機組員感到身體不適，請求減少排班，是否接受？",
-    "left":  {"label": "不准，照班表飛", "effects": {"stamina": -15, "trust": -10, "satisfaction": 5}},
-    "right": {"label": "准，馬上找人補班", "effects": {"stamina": 10, "trust": 5, "assets": -10}}
+    "image": "images/event_01.png",
+    "text": "公司目前提供每位經濟艙旅客一件免費託運行李，第二件則需額外付費，近期行李運輸成本上漲，但旅客也多次反映額外託運費用過高，公司應如何調整收費？",
+    "left":  { "label": "調降第二件行李的託運費", "effects": {"satisfaction": 10, "assets": -10} },
+    "right": { "label": "調漲第二件行李的託運費", "effects": {"satisfaction": -10, "assets": 10} }
   },
   {
     "id": "E02",
-    "speaker": "營運控制中心",
-    "text": "颱風將近，是否預防性取消班次？",
-    "left":  {"label": "照常飛，看情況再說", "effects": {"assets": 10, "stamina": -10}},
-    "right": {"label": "預防性取消", "effects": {"satisfaction": -10, "assets": -10, "stamina": 5}}
+    "image": "images/event_02.png",
+    "text": "公司正考慮調整免稅商品的銷售模式，行銷部希望擴大機上販售規模，空服部則建議將銷售業務轉移至線上，以減輕空服員的工作負擔，應採納哪項提議？",
+    "left":  { "label": "增加商品種類及機上巡迴販售次數", "effects": {"stamina": -10, "assets": 15} },
+    "right": { "label": "停止機上販售，投資建置線上購物平台，將原販售時段改為組員輪休時間", "effects": {"trust": 5, "stamina": 10, "assets": -15} },
+    "reference": "2026年華航宣布停止機上免稅品銷售"
   },
   {
     "id": "E03",
-    "speaker": "工會代表",
-    "text": "公司今年獲利創新高，年終卻只發一個月，基層很不滿。",
-    "left":  {"label": "維持一個月", "effects": {"assets": 10, "trust": -15}},
-    "right": {"label": "加發到兩個月", "effects": {"trust": 10, "assets": -15}}
+    "image": "images/event_03.png",
+    "text": "近期因人力不足，機組員頻繁加班，公司承諾將增聘人手改善排班，但近期一家旅行社提出利潤豐厚的包機邀約，若接下訂單，現有機組員將須繼續加班，是否接受？",
+    "left":  { "label": "婉拒邀約，依原定計畫增聘人手", "effects": {"trust": 10, "stamina": 10, "assets": -15} },
+    "right": { "label": "接受邀約，暫緩增聘人手並安排加班", "effects": {"trust": -20, "stamina": -15, "assets": 20} }
+  },
+  {
+    "id": "E04",
+    "image": "images/event_04.png",
+    "text": "公司將空服員的報到地點由松山改至桃園機場，並取消原有接駁服務，引發員工不滿，經過勞資協商，工會提出兩項可接受的改善方案，公司應如何選擇？",
+    "left":  { "label": "恢復松山報到制度及接駁服務", "effects": {"trust": 10, "assets": -15} },
+    "right": { "label": "保留桃園報到制度，增發每月交通補助", "effects": {"trust": 5, "assets": -8} },
+    "reference": "2016年華航空服員罷工，報到地點及工時計算爭議"
+  },
+  {
+    "id": "E05",
+    "image": "images/event_05.png",
+    "text": "為避免空服員遭旅客肉搜及騷擾，公司近期試行匿名名牌制度，部分旅客反映難以辨識服務人員，造成申訴上的不便，試行期即將結束，公司應如何決定？",
+    "left":  { "label": "正式推行匿名名牌制度", "effects": {"trust": 10} },
+    "right": { "label": "恢復實名名牌制度", "effects": {"trust": -15, "satisfaction": 10} },
+    "reference": "2026年台灣航空業工作名牌取消全名爭議"
+  },
+  {
+    "id": "E06",
+    "image": "images/event_06.png",
+    "text": "近期多名旅客因逾時報到遭地勤人員拒絕受理，卻在向主管投訴後獲准登機，地勤人員認為，多次破例使他們難以執勤，要求公司嚴格遵守報到截止時間，是否同意？",
+    "left":  { "label": "嚴格執行報到截止時間", "effects": {"trust": 10, "satisfaction": -10} },
+    "right": { "label": "在作業時間允許下，繼續接受逾時報到", "effects": {"trust": -15, "satisfaction": 10} }
+  },
+  {
+    "id": "E07",
+    "image": "images/event_07.png",
+    "text": "部分航線因往返時間過長，機師反映休息時間不足，工會要求公司增派機師輪替，應採取何種改善方案？",
+    "left":  { "label": "優先改善勤務時間最長的航線", "effects": {"stamina": 10, "assets": -8} },
+    "right": { "label": "所有符合情況的航線皆增派機師", "effects": {"trust": 5, "stamina": 15, "assets": -15} },
+    "reference": "2019年華航機師春節罷工，疲勞航班及增派機師爭議"
+  },
+  {
+    "id": "E08",
+    "image": "images/event_08.png",
+    "text": "多名機組員申請在同一時段休假，若全數批准，剩餘人力將不足以應付原定航班，需安排其他組員加班支援，是否批准所有休假申請？",
+    "left":  { "label": "限制同時休假的人數，維持正常排班", "effects": {"trust": -10} },
+    "right": { "label": "批准所有申請，安排其他組員加班", "effects": {"stamina": -15, "assets": -5} }
+  },
+  {
+    "id": "E09",
+    "image": "images/event_09.png",
+    "text": "春節將近，台北飛往金門的航班已全數客滿，仍有三百多名旅客候補，公司最多可加開兩班，預估皆能售完，但加開第二班需要更多員工加班支援，應如何安排？",
+    "left":  { "label": "加開兩班航班", "effects": {"stamina": -15, "satisfaction": 15, "assets": 15} },
+    "right": { "label": "僅加開一班航班", "effects": {"satisfaction": 8, "assets": 8} }
+  },
+  {
+    "id": "E10",
+    "image": "images/event_10.png",
+    "text": "前一趟航班因天候不佳而延誤，公司已公告下一班航班將延後一小時起飛，而目前天候已好轉，但原機組員希望能有更多休息時間，公司應如何安排？",
+    "left":  { "label": "再延後30分鐘起飛，延長機組員休息時間", "effects": {"trust": 10, "stamina": 10, "satisfaction": -10} },
+    "right": { "label": "調派待命機組員支援，縮短30分鐘的延誤時間", "effects": {"satisfaction": 10} }
+  },
+  {
+    "id": "E11",
+    "image": "images/event_11.png",
+    "text": "目前長途航班的商務艙旅客可從兩個固定時段中選擇用餐時間。部分旅客希望能自由指定用餐時間，空服員則反映分批供餐增加了工作負擔，公司應如何調整？",
+    "left":  { "label": "開放旅客自由指定用餐時間", "effects": {"stamina": -10, "satisfaction": 10} },
+    "right": { "label": "改為單一時段統一供餐，增加組員輪休時間", "effects": {"trust": 5, "stamina": 10, "satisfaction": -10} },
+    "reference": "2019年新加坡航空商務艙隨選供餐計畫"
+  },
+  {
+    "id": "E12",
+    "image": "images/event_12.png",
+    "text": "機組員清晨抵達海外城市後，須等待數小時才能入住市區飯店，公司提議改住可立即入住的機場飯店，但因周邊缺乏餐廳及商店，多名員工希望保留原有住宿地點，是否接受？",
+    "left":  { "label": "尊重員工意願，維持市區住宿安排", "effects": {"trust": 10, "stamina": -10} },
+    "right": { "label": "改住機場飯店，讓組員立即入住休息", "effects": {"trust": -15, "stamina": 10} },
+    "reference": "2017年華航空服員阿姆斯特丹住宿爭議"
+  },
+  {
+    "id": "E13",
+    "image": "images/event_13.png",
+    "text": "一家廣告公司希望在機上的椅背螢幕投放廣告，並提出兩種合作方案，廣告曝光次數越多，公司能獲得的收入越高，應選擇哪一種方案？",
+    "left":  { "label": "每部電影播放前加入不可跳過的廣告", "effects": {"satisfaction": -15, "assets": 15} },
+    "right": { "label": "僅在飛機降落後統一播放一次30秒廣告", "effects": {"satisfaction": -5, "assets": 8} }
+  },
+  {
+    "id": "E14",
+    "image": "images/event_14.png",
+    "text": "隨著海外物價上漲，空服員反映現有津貼已不足以負擔外站期間的日常開銷，工會要求公司調漲外站津貼，應如何調整？",
+    "left":  { "label": "優先調漲高物價地區的津貼", "effects": {"trust": 5, "assets": -8} },
+    "right": { "label": "全面調漲各地區的津貼", "effects": {"trust": 10, "assets": -15} },
+    "reference": "2019年長榮空服員罷工，外站津貼調漲爭議"
+  },
+  {
+    "id": "E15",
+    "image": "images/event_15.png",
+    "text": "機場貴賓室經常客滿，引發多名旅客不滿，公司計畫取消持員工優惠機票者的貴賓室使用資格，工會則提議統一限制所有人的入場時間，以保障員工原有權益，是否採納工會的提議？",
+    "left":  { "label": "取消持員工優惠機票者的入場資格", "effects": {"trust": -10, "satisfaction": 10} },
+    "right": { "label": "採納工會提議，統一限制於起飛前三小時內入場", "effects": {"trust": 10, "satisfaction": -10} },
+    "reference": "2022年至2023年達美航空貴賓室入場限制措施"
   }
 ]
