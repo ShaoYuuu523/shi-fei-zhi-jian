@@ -14,8 +14,9 @@ const STAT_INFO = [
     { key: 'assets',       label: '資產',       icon: 'images/04_資產_圖案.png' },
 ]
 
-// 畫面：'title' 開始畫面 → 'game' 遊戲中（結局畫面由 ending 判斷）
+// 主頁 → 三頁介紹 → 遊戲（結局畫面由 ending 判斷）
 let screen = 'title';
+let introPage = 0;
 
 // 圖片素材（preload 載入）
 const IMG = {};
@@ -71,10 +72,19 @@ const GOOD_MAX = 70;
 
 let ending = null;     // 結局資料：{ type: 'bad' | 'normal' | 'good', text, cause? }；null = 遊戲進行中
 
-// 重新開始按鈕
-const BTN_W = 180;
-const BTN_H = 50;
-const BTN_CY = 425;
+// 暫停時仍繪製選單，但遊戲動畫的時間停在原地。
+let gamePaused = false;
+let gameFrame = 0;
+const menuButton = { x: 889, y: 44, w: 42, h: 40 };
+const pauseButtons = [
+  { label: '繼續遊戲', x: 480, y: 216, w: 236, h: 46, primary: true, action: togglePause },
+  { label: '重玩一次', x: 480, y: 276, w: 236, h: 46, action: restartGame },
+  { label: '返回主頁', x: 480, y: 336, w: 236, h: 46, action: returnToTitle }
+];
+const endingButtons = [
+  { label: '返回主頁', x: 380, y: 443, w: 180, h: 50, action: returnToTitle },
+  { label: '再玩一次', x: 580, y: 443, w: 180, h: 50, primary: true, action: restartGame }
+];
 
 // =========================================
 // 2. 卡片狀態
@@ -123,6 +133,10 @@ function setup(){
 }
 
 function draw(){
+    if (screen === 'intro') {
+        drawIntro();
+        return;
+    }
     if (screen === 'title') {   // 開始畫面
         drawTitle();
         return;
@@ -136,13 +150,22 @@ function draw(){
         drawLoading();
         return;
     }
-    updateCard();           //更新卡片位置與指標動畫
+    if (!gamePaused) {
+        gameFrame++;
+        updateCard();
+        if (ending) {
+            drawEnding();
+            return;
+        }
+    }
     drawProgress();         //回合進度
     drawStats();            //四項指標
     drawEventText();        //事件文字
     drawOptions();          //左右選項
     drawCard();             //卡片
     drawHint();             //操作提示
+    drawMenuButton();
+    if (gamePaused) drawPauseMenu();
 }
 
 // =========================================
@@ -175,7 +198,7 @@ function drawProgress(){
     fill(190, 178, 160);
     textSize(14);
     textAlign(RIGHT, TOP);
-    text(`距目標還剩 ${TOTAL_DAYS - day} 天`, width - 64, 36);
+    // text(`距目標還剩 ${TOTAL_DAYS - day} 天`, menuButton.x - 26, 36);
 }
 
 function drawStats(){
@@ -229,7 +252,7 @@ function drawStats(){
         const v = stats[s.key];
         if (v <= 15 || v >= 85) {
             noFill();
-            stroke(235, 80, 60, 140 + 110 * sin(frameCount * 0.15));
+            stroke(235, 80, 60, 140 + 110 * sin(gameFrame * 0.15));
             strokeWeight(3);
             circle(cx, cy, size + 8);
         }
@@ -237,7 +260,7 @@ function drawStats(){
         // 4) 剛選完：外圈亮一下，旁邊出現 ▲ 或 ▼，約 1 秒後淡出
         const f = statFlash[s.key];
         if (f) {
-            const age = frameCount - f.frame;
+            const age = gameFrame - f.frame;
             if (age < 60) {
                 const a = map(age, 0, 60, 255, 0);
                 noFill();
@@ -403,6 +426,174 @@ function drawTitle() {
   text('或按 Enter', width / 2, 485);
 }
 
+// 介紹只讀取素材，不操作真正的卡牌或指標。
+function openIntro() {
+  introPage = 0;
+  screen = 'intro';
+}
+
+function turnIntro(step) {
+  if (introPage + step >= 3) startGame();
+  else introPage = Math.max(0, introPage + step);
+}
+
+// 同一份按鈕資料用於繪圖與點擊，避免位置不一致。
+function introButtons() {
+  const buttons = [
+    { label: '跳過介紹', x: 100, w: 116, action: startGame },
+    { label: introPage === 2 ? '開始挑戰' : '下一頁 →',
+      x: 710, w: 150, primary: true, action: () => turnIntro(1) }
+  ];
+  if (introPage > 0) buttons.push({ label: '← 上一頁', x: 570, w: 122, action: () => turnIntro(-1) });
+  return buttons;
+}
+
+function overIntroButton(b) {
+  return mouseX >= b.x && mouseX <= b.x + b.w && mouseY >= 425 && mouseY <= 469;
+}
+
+function drawIntro() {
+  push();
+  image(IMG.game, 0, 0, width, height);
+  noStroke();
+  fill(12, 12, 12, 95);
+  rect(0, 0, width, height);
+  fill(32, 30, 28, 245);
+  rect(68, 42, 824, 456, 18);
+  const titles = ['每一次起飛，都是一場抉擇', '向左或向右，做出決定', '你的任務：維持平衡'];
+  const pages = [
+    [
+      '你剛接任「雲島航空」的經營者。',
+      '看似平穩的營運背後，員工對工作待遇的不滿逐漸累積，旅客對服務品質的要求日益提高，公司也面臨著營運成本的壓力。',
+      '接下來的十五天，你將面對一連串難以兩全的抉擇。',
+      '當每一方都有合理的訴求，你又該如何取捨？'
+    ],
+    [
+      '按住卡牌向左或向右拖曳放開，便會選定該側的方案。如果拖得不夠遠，卡牌就會回到中央。',
+      '拖曳卡牌時，受影響的指標上方會出現橘色圓點。',
+      '圓點大小代表變動值的大小，至於是增加或減少，要由你自行判斷。',
+      '也可以直接按鍵盤的 ← 或 → 方向鍵做出選擇。'
+    ],
+    [
+      '接下來的 ' + TOTAL_DAYS + ' 天，每天一項營運決策，共 ' + TOTAL_DAYS + ' 回合。\n你要兼顧四項指標：',
+      STAT_INFO.map(s => s.label).join('・'),
+      '留意指標的水位。任何一項見底或滿格，遊戲就會提前結束。',
+      '旅客盼著準時起飛，機組員也需要足夠的休息。當兩者難以兼顧，決定權就在你手上。'
+    ]
+  ];
+  const closing = ['雲島航空的未來，掌握在你的手中。', '選擇前，先看看會影響哪些數值。', '你會帶領雲島航空走向怎樣的未來？'];
+  textAlign(LEFT, CENTER);
+  fill(240, 159, 88);
+  textSize(20);
+  text('遊戲說明', 106, 82);
+  textAlign(RIGHT, CENTER);
+  text('0' + (introPage + 1) + '   /   03', 860, 82);
+  textAlign(LEFT, CENTER);
+  fill(250, 244, 232);
+  textSize(26);
+  text(titles[introPage], 374, 121);
+  textSize(16);
+  let y = 165;
+  for (const paragraph of pages[introPage]) {
+    for (const row of wrapText(paragraph, 28)) {
+      text(row, 374, y);
+      y += 23;
+    }
+    y += 6;
+  }
+  fill(255, 200, 140);
+  textSize(19);
+  text(closing[introPage], 374, 360);
+  drawIntroArt();
+  stroke(255, 235, 210, 40);
+  line(100, 405, 860, 405);
+  noStroke();
+  textAlign(CENTER, CENTER);
+  textSize(16);
+  for (const b of introButtons()) {
+    const hover = overIntroButton(b);
+    if (b.primary) fill(hover ? color(190, 98, 30) : color(224, 123, 44));
+    else fill(255, 255, 255, hover ? 40 : 14);
+    rect(b.x, 425, b.w, 44, 10);
+    fill(255, 248, 238);
+    text(b.label, b.x + b.w / 2, 447);
+  }
+  pop();
+}
+
+function drawIntroArt() {
+  push();
+  translate(220, 240);
+  textAlign(CENTER, CENTER);
+  fill(224, 123, 44, 24);
+  circle(0, 0, 222);
+  if (introPage === 0) {
+    // 俯視飛機與航跡
+    rotate(-0.45);
+    stroke(255, 201, 145, 150);
+    strokeWeight(2);
+    for (let x = -104; x < -48; x += 15) line(x, 0, x + 7, 0);
+    noStroke();
+    fill(224, 123, 44);
+    quad(-20, 0, -42, -68, -28, -68, 32, 0);
+    quad(-20, 0, -42, 68, -28, 68, 32, 0);
+    fill(250, 233, 203);
+    triangle(-54, -26, -54, 26, -27, 0);
+    ellipse(10, 0, 136, 18);
+  } else if (introPage === 1) {
+    // 取第一張卡的實際影響，示範向左拖曳的預覽。
+    const card = cards[0];
+    STAT_INFO.forEach((s, i) => {
+      const x = i * 48 - 72;
+      image(IMG.plate, x - 18, -86, 36, 36);
+      image(s.img, x - 18, -86, 36, 36);
+      if (card.left.effects[s.key] !== undefined) {
+        fill(224, 123, 44);
+        circle(x, -94, 7);
+      }
+    });
+    fill(255, 200, 140);
+    textSize(26);
+    text('←', -108, 20);
+    text('→', 108, 20);
+    textSize(14);
+    text('向左拖曳時的預覽', 0, 100);
+    rotate(-0.1);
+    if (card.img) image(card.img, -84, -34, 156, 104);
+    else rect(-84, -34, 156, 104, 10);
+  } else {
+    // 正面飛行的客機，四周放上要兼顧的指標，不提示結局門檻。
+    noFill();
+    stroke(255, 201, 145, 85);
+    strokeWeight(1.5);
+    circle(0, 0, 184);
+    noStroke();
+    STAT_INFO.forEach((s, i) => {
+      const x = i % 2 === 0 ? -65 : 65;
+      const y = i < 2 ? -65 : 65;
+      fill(42, 37, 32);
+      circle(x, y, 52);
+      image(IMG.plate, x - 24, y - 24, 48, 48);
+      image(s.img, x - 24, y - 24, 48, 48);
+    });
+    fill(224, 123, 44);
+    triangle(-6, -8, 0, -42, 6, -8);
+    for (const side of [-1, 1]) {
+      fill(250, 233, 203);
+      quad(0, 0, side * 83, -10, side * 76, -3, 0, 12);
+      circle(side * 39, 10, 18);
+      fill(66, 49, 37);
+      circle(side * 39, 10, 11);
+    }
+    fill(250, 233, 203);
+    ellipse(0, 0, 38, 44);
+    fill(66, 49, 37);
+    rect(-13, -11, 12, 7, 3);
+    rect(1, -11, 12, 7, 3);
+  }
+  pop();
+}
+
 function startGame() {
   restartGame();
   screen = 'game';
@@ -451,19 +642,12 @@ function drawEnding() {
     text('（AI 暫時無法連線，顯示預設結局）', width / 2, PY + PH - 14);
   }
 
-  // 重新開始按鈕
-  const hover = isOnButton(mouseX, mouseY);
-  fill(hover ? color(190, 98, 30) : color(224, 123, 44));
-  rect(width / 2 - BTN_W / 2, BTN_CY - BTN_H / 2, BTN_W, BTN_H, 10);
-  fill(255);
-  textSize(18);
-  text('重新開始', width / 2, BTN_CY);
-
+  endingButtons.forEach(drawActionButton);
   fill(0, 0, 0, 120);
   textSize(13);
-  text('或按 Enter 重新開始', width / 2 + 1, BTN_CY + 44 + 1);
+  text('按 Enter 再玩一次', width / 2 + 1, 488);
   fill(245, 238, 226);
-  text('或按 Enter 重新開始', width / 2, BTN_CY + 44);
+  text('按 Enter 再玩一次', width / 2, 487);
 }
 
 // 把文字切成每行最多 perLine 個字；遇到換行符號會另起一行，
@@ -503,21 +687,89 @@ function drawLoading() {
   }
 }
 
-function isOnButton(px, py) {
-  return Math.abs(px - width / 2) < BTN_W / 2 && Math.abs(py - BTN_CY) < BTN_H / 2;
+// 暫停選單與結局共用按鈕，x、y 都是按鈕中心。
+function isOnButton(b) {
+  return Math.abs(mouseX - b.x) < b.w / 2 && Math.abs(mouseY - b.y) < b.h / 2;
+}
+
+function drawActionButton(b) {
+  const hover = isOnButton(b);
+  noStroke();
+  if (b.primary) fill(hover ? color(190, 98, 30) : color(224, 123, 44));
+  else fill(hover ? color(102, 83, 65) : color(66, 57, 50));
+  rect(b.x - b.w / 2, b.y - b.h / 2, b.w, b.h, 10);
+  fill(255, 248, 238);
+  textSize(18);
+  textAlign(CENTER, CENTER);
+  text(b.label, b.x, b.y);
+}
+
+function drawMenuButton() {
+  const b = menuButton;
+  push();
+  const hover = !gamePaused && isOnButton(b);
+  stroke(255, 194, 124);
+  strokeWeight(1.5);
+  fill(hover ? color(190, 98, 30) : color(99, 58, 29));
+  rect(b.x - b.w / 2 + 13, b.y - b.h / 2 + 5, b.w, b.h, 10);
+  noStroke();
+  fill(255, 244, 224);
+  rect(b.x - 8 + 13, b.y - 9 + 5, 5, 18, 1.5);
+  rect(b.x + 3 + 13, b.y - 9 + 5, 5, 18, 1.5);
+  pop();
+}
+
+function drawPauseMenu() {
+  push();
+  noStroke();
+  fill(0, 0, 0, 155);
+  rect(0, 0, width, height);
+  fill(32, 30, 28, 250);
+  rect(310, 100, 340, 340, 18);
+  textAlign(CENTER, CENTER);
+  fill(250, 244, 232);
+  textSize(26);
+  text('遊戲暫停', width / 2, 149);
+  pauseButtons.forEach(drawActionButton);
+  fill(210, 194, 174);
+  textSize(14);
+  text('按 Esc 繼續遊戲', width / 2, 398);
+  pop();
+}
+
+function togglePause() {
+  gamePaused = !gamePaused;
+  // 尚未放開的拖曳不算決策，繼續時回到中央。已飛出的卡牌則保留進度。
+  if (gamePaused && state === 'dragging') state = 'idle';
+}
+
+function returnToTitle() {
+  restartGame(); // 清除本局資料，讓尚未收到的結局回覆失效
+  screen = 'title';
 }
 
 // =========================================
 // 7. 操作
 // =========================================
 function mousePressed() {
+  if (screen === 'intro') {
+    const button = introButtons().find(overIntroButton);
+    if (button) button.action();
+    return;
+  }
   if (screen === 'title') {          // 開始畫面：點一下就開始
-    if (cards.length > 0) startGame();
+    if (cards.length > 0) openIntro();
     return;
   }
   if (cards.length === 0) return;   // 卡片還沒載入
-  if (ending) {
-    if (isOnButton(mouseX, mouseY)) restartGame();
+  if (ending || gamePaused) {
+    const buttons = ending ? endingButtons : pauseButtons;
+    const button = buttons.find(isOnButton);
+    if (button) button.action();
+    return; // 點到遮罩或選單都不再處理下方的卡牌
+  }
+  if (isOnButton(menuButton)) {
+    togglePause();
     return;
   }
   if (state !== 'idle') return;
@@ -530,19 +782,28 @@ function mousePressed() {
 }
 
 function mouseDragged() {
+  if (gamePaused) return;
   if (state === 'dragging') cardX = mouseX - grabOffset;
 }
 
 function mouseReleased() {
+  if (gamePaused) return;
   if (state !== 'dragging') return;
   if (cardX > THRESHOLD) choose('right');
   else if (cardX < -THRESHOLD) choose('left');
   else state = 'idle'; // 沒過門檻 → 回到 idle，updateCard 會讓它彈回去
 }
 
-function keyPressed() {
+function keyPressed(event) {
+  if (event && event.repeat) return;
+  if (screen === 'intro') {
+    if (keyCode === LEFT_ARROW) turnIntro(-1);
+    else if (keyCode === RIGHT_ARROW || keyCode === ENTER || key === ' ') turnIntro(1);
+    else if (keyCode === ESCAPE) startGame();
+    return false;
+  }
   if (screen === 'title') {          // 開始畫面：Enter 或空白鍵開始
-    if (cards.length > 0 && (keyCode === ENTER || key === ' ')) startGame();
+    if (cards.length > 0 && (keyCode === ENTER || key === ' ')) openIntro();
     return;
   }
   if (cards.length === 0) return;   // 卡片還沒載入
@@ -550,6 +811,11 @@ function keyPressed() {
     if (keyCode === ENTER) restartGame();
     return;
   }
+  if (keyCode === ESCAPE) {
+    togglePause();
+    return false;
+  }
+  if (gamePaused) return false;
   if (state !== 'idle') return;
   if (keyCode === LEFT_ARROW) choose('left');
   else if (keyCode === RIGHT_ARROW) choose('right');
@@ -569,7 +835,7 @@ function choose(side) {
     const d = stats[s.key] - before[s.key];
     if (d !== 0) {
       delta[s.key] = d;
-      statFlash[s.key] = { frame: frameCount, up: d > 0 };   // 讓 icon 閃一下
+      statFlash[s.key] = { frame: gameFrame, up: d > 0 };   // 讓 icon 閃一下
     }
   }
   choiceLog.push({
@@ -628,6 +894,8 @@ function checkEnding() {
 }
 
 function restartGame() {
+  gamePaused = false;
+  gameFrame = 0;
   for (const s of STAT_INFO) stats[s.key] = START_VALUE;
   shown = { ...stats };
   day = 1;
