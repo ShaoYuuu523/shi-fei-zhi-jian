@@ -1,4 +1,4 @@
-// 講義第 14～17 頁：createAudio 建立播放器，.elt 取得 HTML 音訊元素。
+// createAudio 建立播放器，.elt 取得 HTML 音訊元素。
 const sounds = {};
 let soundMuted = false;
 
