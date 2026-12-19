@@ -170,12 +170,12 @@ function drawProgress(){
     fill(240, 232, 218);
     textSize(18);
     textAlign(LEFT, TOP);
-    text(`第 ${day} / ${TOTAL_DAYS} 天`, 64, 26);   // 往內縮，避開背景四角的框線
+    text(`第 ${day} / ${TOTAL_DAYS} 天`, 56, 36);   // 往內縮，避開背景四角的框線
 
     fill(190, 178, 160);
     textSize(14);
     textAlign(RIGHT, TOP);
-    text(`距目標還剩 ${TOTAL_DAYS - day} 天`, width - 64, 28);
+    text(`距目標還剩 ${TOTAL_DAYS - day} 天`, width - 64, 36);
 }
 
 function drawStats(){
@@ -272,7 +272,7 @@ function drawEventText() {
   const card = cards[cardIndex];
   const lines = wrapText(card.text, 30);   // 每行最多 30 字，標點不放行首
   const lineH = 27;
-  const startY = 160 - (lines.length - 1) * lineH / 2;   // 整段垂直置中在 y = 160
+  const startY = 168 - (lines.length - 1) * lineH / 2;   // 整段垂直置中在 y = 168
 
   noStroke();
   fill(245, 238, 226);
@@ -358,11 +358,11 @@ function drawCard() {
 function drawHint() {
   noStroke();
   fill(0, 0, 0, 140);                               // 半透明底：避免字疊在跑道白線上
-  rect(width / 2 - 135, height - 36, 270, 24, 12);
+  rect(width / 2 - 130, height - 43, 260, 28, 10);
   fill(200, 188, 170);
   textSize(13);
   textAlign(CENTER, CENTER);
-  text('操作：拖曳卡片，或按鍵盤 ← → 鍵', width / 2, height - 24);
+  text('操作：拖曳卡片，或按鍵盤 ← → 鍵', width / 2, height - 28);
 }
 
 // 開始畫面：LOGO 背景＋閃爍的「點擊畫面開始」
