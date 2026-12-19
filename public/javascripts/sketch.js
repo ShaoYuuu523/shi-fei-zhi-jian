@@ -82,8 +82,8 @@ const pauseButtons = [
   { label: '返回主頁', x: 480, y: 336, w: 236, h: 46, action: returnToTitle }
 ];
 const endingButtons = [
-  { label: '返回主頁', x: 380, y: 443, w: 180, h: 50, action: returnToTitle },
-  { label: '再玩一次', x: 580, y: 443, w: 180, h: 50, primary: true, action: restartGame }
+  { label: '返回主頁', x: 380, y: 458, w: 180, h: 50, action: returnToTitle },
+  { label: '再玩一次', x: 580, y: 458, w: 180, h: 50, primary: true, action: restartGame }
 ];
 
 // =========================================
@@ -119,6 +119,7 @@ function keepInRange(value, min, max) {
 // =========================================
 // 先把背景、指標 icon 載完再開始（事件圖比較多，在 loadEvents 之後才載）
 function preload() {
+    loadGameAudio();
     IMG.title   = loadImage('images/bg/title.jpg');     // 開始畫面（含 LOGO）
     IMG.game    = loadImage('images/bg/game.jpg');      // 遊戲中背景
     IMG.success = loadImage('images/bg/success.jpg');   // 撐完 15 天
@@ -133,6 +134,11 @@ function setup(){
 }
 
 function draw(){
+    drawScreen();
+    if (screen !== 'intro') drawSoundButton();
+}
+
+function drawScreen() {
     if (screen === 'intro') {
         drawIntro();
         return;
@@ -293,9 +299,9 @@ function drawStats(){
 
 function drawEventText() {
   const card = cards[cardIndex];
-  const lines = wrapText(card.text, 30);   // 每行最多 30 字，標點不放行首
+  const lines = wrapText(card.text, 32);   // 每行最多 36 字，標點不放行首
   const lineH = 27;
-  const startY = 168 - (lines.length - 1) * lineH / 2;   // 整段垂直置中在 y = 168
+  const startY = 170 - (lines.length - 1) * lineH / 2;   // 整段垂直置中在 y = 168
 
   noStroke();
   fill(245, 238, 226);
@@ -388,7 +394,9 @@ function drawHint() {
   text('操作：拖曳卡片，或按鍵盤 ← → 鍵', width / 2, height - 28);
 }
 
-// 開始畫面：LOGO 背景＋閃爍的「點擊畫面開始」
+// 主頁按鈕的繪製和點擊共用同一個範圍。
+const startButton = { label: '點擊開始遊戲', x: 480, y: 456, w: 216, h: 88 };
+
 function drawTitle() {
   image(IMG.title, 0, 0, width, height);
   noStroke();
@@ -413,17 +421,19 @@ function drawTitle() {
     return;
   }
 
-  const a = 150 + 105 * sin(frameCount * 0.07);   // 呼吸閃爍
-  fill(0, 0, 0, 150);                               // 半透明底：避免字疊在跑道白線上看不清楚
-  rect(width / 2 - 105, 432, 210, 68, 12);
-  fill(0, 0, 0, a * 0.5);
+  const b = startButton;
+  const hover = isOnButton(b);
+  const a = hover ? 255 : 170 + 65 * sin(frameCount * 0.07);
+  fill(hover ? color(155, 75, 20, 215) : color(0, 0, 0, 155));
+  rect(b.x - b.w / 2, b.y - b.h / 2, b.w, b.h, 14);
   textSize(22);
-  text('點擊畫面開始', width / 2 + 2, 457);        // 陰影，讓字在跑道上也看得清楚
+  fill(0, 0, 0, a * 0.5);
+  text(b.label, b.x + 2, b.y - 10);
   fill(250, 244, 232, a);
-  text('點擊畫面開始', width / 2, 455);
-  fill(200, 188, 170, a * 0.8);
+  text(b.label, b.x, b.y - 12);
+  fill(245, 232, 211, 135 + a * 0.3);
   textSize(13);
-  text('或按 Enter', width / 2, 485);
+  text('或按 Enter 開始', b.x, b.y + 19);
 }
 
 // 介紹只讀取素材，不操作真正的卡牌或指標。
@@ -645,9 +655,9 @@ function drawEnding() {
   endingButtons.forEach(drawActionButton);
   fill(0, 0, 0, 120);
   textSize(13);
-  text('按 Enter 再玩一次', width / 2 + 1, 488);
+  text('按 Enter 再玩一次', width / 2 + 1, 498);
   fill(245, 238, 226);
-  text('按 Enter 再玩一次', width / 2, 487);
+  text('按 Enter 再玩一次', width / 2, 497);
 }
 
 // 把文字切成每行最多 perLine 個字；遇到換行符號會另起一行，
@@ -739,6 +749,7 @@ function drawPauseMenu() {
 
 function togglePause() {
   gamePaused = !gamePaused;
+  if (gamePaused) sounds.bgm.pause();
   // 尚未放開的拖曳不算決策，繼續時回到中央。已飛出的卡牌則保留進度。
   if (gamePaused && state === 'dragging') state = 'idle';
 }
@@ -752,24 +763,30 @@ function returnToTitle() {
 // 7. 操作
 // =========================================
 function mousePressed() {
-  if (screen === 'intro') {
-    const button = introButtons().find(overIntroButton);
-    if (button) button.action();
+  if (screen !== 'intro' && isOnButton(soundButton())) {
+    toggleSound();
     return;
   }
-  if (screen === 'title') {          // 開始畫面：點一下就開始
-    if (cards.length > 0) openIntro();
+  if (screen === 'intro') {
+    const button = introButtons().find(overIntroButton);
+    if (button) playButton(button.action);
+    return;
+  }
+  if (screen === 'title') {
+    // 點背景只嘗試播放音樂，點開始按鈕才進入介紹。
+    if (cards.length > 0 && isOnButton(startButton)) playButton(openIntro);
+    else playSound(sounds.bgm);
     return;
   }
   if (cards.length === 0) return;   // 卡片還沒載入
   if (ending || gamePaused) {
     const buttons = ending ? endingButtons : pauseButtons;
     const button = buttons.find(isOnButton);
-    if (button) button.action();
+    if (button) playButton(button.action);
     return; // 點到遮罩或選單都不再處理下方的卡牌
   }
   if (isOnButton(menuButton)) {
-    togglePause();
+    playButton(togglePause);
     return;
   }
   if (state !== 'idle') return;
@@ -796,23 +813,27 @@ function mouseReleased() {
 
 function keyPressed(event) {
   if (event && event.repeat) return;
-  if (screen === 'intro') {
-    if (keyCode === LEFT_ARROW) turnIntro(-1);
-    else if (keyCode === RIGHT_ARROW || keyCode === ENTER || key === ' ') turnIntro(1);
-    else if (keyCode === ESCAPE) startGame();
+  if (key === 'm' || key === 'M') {
+    toggleSound();
     return false;
   }
-  if (screen === 'title') {          // 開始畫面：Enter 或空白鍵開始
-    if (cards.length > 0 && (keyCode === ENTER || key === ' ')) openIntro();
+  if (screen === 'intro') {
+    if (keyCode === LEFT_ARROW && introPage > 0) playButton(() => turnIntro(-1));
+    else if (keyCode === RIGHT_ARROW || keyCode === ENTER || key === ' ') playButton(() => turnIntro(1));
+    else if (keyCode === ESCAPE) playButton(startGame);
+    return false;
+  }
+  if (screen === 'title') {
+    if (cards.length > 0 && keyCode === ENTER) playButton(openIntro);
     return;
   }
   if (cards.length === 0) return;   // 卡片還沒載入
   if (ending) {
-    if (keyCode === ENTER) restartGame();
+    if (keyCode === ENTER) playButton(restartGame);
     return;
   }
   if (keyCode === ESCAPE) {
-    togglePause();
+    playButton(togglePause);
     return false;
   }
   if (gamePaused) return false;
@@ -825,6 +846,7 @@ function keyPressed(event) {
 // 8. 選擇、套用數值、換卡
 // =========================================
 function choose(side) {
+  playSound(sounds.choice);
   const card = cards[cardIndex];
   const before = { ...stats };
   applyEffects(card[side].effects);
@@ -863,6 +885,8 @@ function nextCard() {
   // 卡片飛出去之後才判斷結局，讓玩家先看到選擇的結果
   ending = checkEnding();
   if (ending) {
+    sounds.bgm.pause();
+    playSound(endingMusic());
     requestAIEnding();   // 遊戲結束 → 請伺服器產生 AI 結局
     return;
   }
@@ -894,6 +918,9 @@ function checkEnding() {
 }
 
 function restartGame() {
+  sounds.success.stop();
+  sounds.fail.stop();
+  sounds.choice.stop();
   gamePaused = false;
   gameFrame = 0;
   for (const s of STAT_INFO) stats[s.key] = START_VALUE;
