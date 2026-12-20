@@ -70,7 +70,7 @@ function drawSoundButton() {
   translate(b.x, b.y);
   stroke(255, 194, 124);
   strokeWeight(1.5);
-  fill(isOnButton(b) ? color(190, 98, 30) : color(99, 58, 29));
+  fill(!gamePaused && isOnButton(b) ? color(190, 98, 30) : color(99, 58, 29));
   rect(-b.w / 2, -b.h / 2, b.w, b.h, 10);
   noStroke();
   fill(255, 244, 224);

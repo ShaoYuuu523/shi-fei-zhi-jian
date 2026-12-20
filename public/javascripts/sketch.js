@@ -136,6 +136,7 @@ function setup(){
 function draw(){
     drawScreen();
     if (screen !== 'intro') drawSoundButton();
+    if (gamePaused) drawPauseMenu(); // 最後畫遮罩，讓兩個右上角按鈕一起變暗
 }
 
 function drawScreen() {
@@ -171,7 +172,6 @@ function drawScreen() {
     drawCard();             //卡片
     drawHint();             //操作提示
     drawMenuButton();
-    if (gamePaused) drawPauseMenu();
 }
 
 // =========================================
@@ -763,7 +763,7 @@ function returnToTitle() {
 // 7. 操作
 // =========================================
 function mousePressed() {
-  if (screen !== 'intro' && isOnButton(soundButton())) {
+  if (!gamePaused && screen !== 'intro' && isOnButton(soundButton())) {
     toggleSound();
     return;
   }
@@ -813,7 +813,7 @@ function mouseReleased() {
 
 function keyPressed(event) {
   if (event && event.repeat) return;
-  if (key === 'm' || key === 'M') {
+  if (!gamePaused && (key === 'm' || key === 'M')) {
     toggleSound();
     return false;
   }
